@@ -200,3 +200,38 @@ def export_attendance(request):
         ])
 
     return response
+    # DASHBOARD
+def dashboard(request):
+    today = timezone.localdate()
+
+    total_students = Student.objects.count()
+
+    total_present = Attendance.objects.filter(
+        date=today,
+        status='Present'
+    ).count()
+
+    total_absent = Attendance.objects.filter(
+        date=today,
+        status='Absent'
+    ).count()
+
+    total_attendance = Attendance.objects.count()
+
+    recent_students = Student.objects.all().order_by('-id')[:5]
+
+    recent_attendance = Attendance.objects.select_related(
+        'student'
+    ).order_by('-date')[:5]
+
+    context = {
+        'total_students': total_students,
+        'total_present': total_present,
+        'total_absent': total_absent,
+        'total_attendance': total_attendance,
+        'recent_students': recent_students,
+        'recent_attendance': recent_attendance,
+        'today': today,
+    }
+
+    return render(request, 'dashboard.html', context)

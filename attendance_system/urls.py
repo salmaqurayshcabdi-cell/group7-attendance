@@ -22,6 +22,8 @@ urlpatterns = [
     path('reports/', views.reports, name='reports'),
 
     path('export-attendance/', views.export_attendance, name='export_attendance'),
+
+    path('dashboard/', views.dashboard, name='dashboard'),
 ]
 
 if settings.DEBUG:
