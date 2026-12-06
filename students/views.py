@@ -2,7 +2,7 @@ import csv
 from datetime import datetime
 
 from django.shortcuts import render, redirect, get_object_or_404
-from django.db.models import Count, Q
+from django.db.models import Q
 from django.utils import timezone
 from django.http import HttpResponse
 
@@ -13,7 +13,6 @@ from .forms import StudentForm
 # HOME PAGE
 def home(request):
     students = Student.objects.all().order_by('-id')
-
     return render(request, 'home.html', {
         'students': students
     })
@@ -22,7 +21,6 @@ def home(request):
 # STUDENT LIST AND SEARCH
 def student_list(request):
     query = request.GET.get('search', '')
-
     students = Student.objects.all().order_by('-id')
 
     if query:
@@ -39,7 +37,10 @@ def student_list(request):
 
 # ADD STUDENT
 def add_student(request):
-    form = StudentForm(request.POST or None, request.FILES or None)
+    form = StudentForm(
+        request.POST or None,
+        request.FILES or None
+    )
 
     if form.is_valid():
         form.save()
@@ -80,16 +81,35 @@ def delete_student(request, id):
     return redirect('student_list')
 
 
-# ATTENDANCE LIST
+# ATTENDANCE
 def attendance_list(request):
     students = Student.objects.all().order_by('full_name')
     today = timezone.localdate()
 
+    date_text = request.GET.get('date', str(today))
+
+    try:
+        attendance_date = datetime.strptime(
+            date_text, '%Y-%m-%d'
+        ).date()
+    except (ValueError, TypeError):
+        attendance_date = today
+
+    # SAVE ATTENDANCE
     if request.method == 'POST':
-        attendance_date = request.POST.get('date', str(today))
+        posted_date = request.POST.get('date', str(today))
+
+        try:
+            attendance_date = datetime.strptime(
+                posted_date, '%Y-%m-%d'
+            ).date()
+        except (ValueError, TypeError):
+            attendance_date = today
 
         for student in students:
-            status = request.POST.get(f'status_{student.id}')
+            status = request.POST.get(
+                f'status_{student.id}'
+            )
 
             if status in ['Present', 'Absent']:
                 Attendance.objects.update_or_create(
@@ -98,19 +118,34 @@ def attendance_list(request):
                     defaults={'status': status}
                 )
 
-        return redirect('attendance_list')
+        return redirect(
+            f"{request.path}?date={attendance_date}"
+        )
 
-    existing_attendance = Attendance.objects.filter(date=today)
+    # GET SAVED ATTENDANCE
+    existing_attendance = Attendance.objects.filter(
+        date=attendance_date
+    )
 
     attendance_data = {
         record.student_id: record.status
         for record in existing_attendance
     }
 
+    # PREPARE STUDENTS AND THEIR ATTENDANCE
+    attendance_rows = [
+        {
+            'student': student,
+            'status': attendance_data.get(student.id, '')
+        }
+        for student in students
+    ]
+
     return render(request, 'attendance.html', {
         'students': students,
-        'today': today,
-        'attendance_data': attendance_data
+        'today': attendance_date,
+        'attendance_data': attendance_data,
+        'attendance_rows': attendance_rows
     })
 
 
@@ -160,7 +195,7 @@ def reports(request):
     return render(request, 'reports.html', context)
 
 
-# EXPORT ATTENDANCE REPORT TO CSV
+# EXPORT ATTENDANCE CSV
 def export_attendance(request):
     selected_date = request.GET.get('date', '')
 
@@ -200,7 +235,9 @@ def export_attendance(request):
         ])
 
     return response
-    # DASHBOARD
+
+
+# DASHBOARD
 def dashboard(request):
     today = timezone.localdate()
 

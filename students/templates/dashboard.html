@@ -3,67 +3,136 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Group 7 - Dashboard</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
     <style>
-        body {
-            background: #f4f7fb;
-            font-family: Arial, sans-serif;
+        * {
+            box-sizing: border-box;
         }
 
+        body {
+            background: #f3f2fc;
+            font-family: Arial, sans-serif;
+            color: #211b45;
+        }
+
+        /* SIDEBAR */
         .sidebar {
-            background: #630647;
+            background: linear-gradient(180deg, #17145c, #3920a5);
             min-height: 100vh;
-            padding: 25px 15px;
+            padding: 28px 15px;
             color: white;
         }
 
         .sidebar h3 {
+            font-weight: bold;
             margin-bottom: 35px;
+            text-align: center;
         }
 
         .sidebar a {
             display: block;
             color: white;
             text-decoration: none;
-            padding: 13px;
-            border-radius: 8px;
+            padding: 14px;
+            border-radius: 9px;
             margin-bottom: 10px;
+            transition: 0.3s;
         }
 
         .sidebar a:hover {
-            background: #4c1c6e;
+            background: #7041d5;
+            transform: translateX(4px);
         }
 
+        /* MAIN */
         .main {
-            padding: 30px;
+            padding: 35px;
         }
 
+        .welcome {
+            background: linear-gradient(120deg, #29116f, #7925bb);
+            color: white;
+            padding: 28px;
+            border-radius: 16px;
+            margin-bottom: 28px;
+            box-shadow: 0 5px 18px rgba(42, 25, 100, 0.12);
+        }
+
+        .welcome h2 {
+            font-weight: bold;
+        }
+
+        /* STATISTICS */
         .stat-card {
+            background: white;
             border: none;
-            border-radius: 12px;
-            padding: 22px;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+            border-radius: 15px;
+            padding: 23px;
+            box-shadow: 0 4px 15px rgba(42, 30, 100, 0.08);
+            height: 100%;
+            transition: 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card p {
+            color: #77728d;
+            font-size: 15px;
+            margin-bottom: 10px;
         }
 
         .stat-card h2 {
             font-weight: bold;
-            color: #503185;
+            font-size: 32px;
         }
 
-        .stat-card p {
-            color: #662a2a;
-            margin-bottom: 5px;
+        .purple-number {
+            color: #5427b5;
         }
 
+        /* RECENT STUDENTS */
         .section-card {
             background: white;
-            padding: 20px;
-            border-radius: 12px;
-            margin-top: 25px;
-            box-shadow: 0 3px 12px rgba(25, 64, 17, 0.05);
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 30px;
+            box-shadow: 0 4px 15px rgba(42, 30, 100, 0.08);
+        }
+
+        .section-card h4 {
+            color: #302071;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .table thead th {
+            background: #40219b;
+            color: white;
+            padding: 13px;
+        }
+
+        .table tbody td {
+            padding: 13px;
+        }
+
+        .table tbody tr:hover {
+            background: #f3efff;
+        }
+
+        @media(max-width: 768px) {
+            .sidebar {
+                min-height: auto;
+            }
+
+            .main {
+                padding: 18px;
+            }
         }
     </style>
 </head>
@@ -75,52 +144,83 @@
 
         <!-- SIDEBAR -->
         <div class="col-md-2 sidebar">
-            <h3>GROUP 7</h3>
 
-            <a href="{% url 'dashboard' %}">Dashboard</a>
-            <a href="{% url 'home' %}">Home</a>
-            <a href="{% url 'student_list' %}">Students</a>
-            <a href="{% url 'add_student' %}">Add Student</a>
-            <a href="{% url 'attendance_list' %}">Attendance</a>
-            <a href="{% url 'reports' %}">Reports</a>
-            <a href="/admin/">Admin Panel</a>
+            <h3>🎓 GROUP 7</h3>
+
+            <a href="{% url 'dashboard' %}">🏠 Dashboard</a>
+
+            <a href="{% url 'home' %}">🌐 Home</a>
+
+            <a href="{% url 'student_list' %}">👥 Students</a>
+
+            <a href="{% url 'add_student' %}">➕ Add Student</a>
+
+            <a href="{% url 'attendance_list' %}">📅 Attendance</a>
+
+            <a href="{% url 'reports' %}">📊 Reports</a>
+
+            <a href="/admin/">⚙️ Admin Panel</a>
+
         </div>
 
         <!-- MAIN CONTENT -->
         <div class="col-md-10 main">
 
-            <h2>Student Attendance Dashboard</h2>
-            <p>Welcome to Group 7 Attendance Management System.</p>
-            <p><strong>Date:</strong> {{ today }}</p>
+            <!-- WELCOME -->
+            <div class="welcome">
+
+                <h2>Student Attendance Dashboard</h2>
+
+                <p class="mb-2">
+                    Welcome to Group 7 Attendance Management System.
+                </p>
+
+                <p class="mb-0">
+                    <strong>📅 Date:</strong> {{ today }}
+                </p>
+
+            </div>
 
             <!-- STATISTICS -->
-            <div class="row g-4 mt-2">
+            <div class="row g-4">
 
-                <div class="col-md-3">
-                    <div class="stat-card bg-white">
+                <div class="col-md-6 col-lg-3">
+                    <div class="stat-card">
+                        <div style="font-size:30px;">👥</div>
                         <p>Total Students</p>
-                        <h2>{{ total_students }}</h2>
+                        <h2 class="purple-number">
+                            {{ total_students }}
+                        </h2>
                     </div>
                 </div>
 
-                <div class="col-md-3">
-                    <div class="stat-card bg-white">
+                <div class="col-md-6 col-lg-3">
+                    <div class="stat-card">
+                        <div style="font-size:30px;">✅</div>
                         <p>Present Today</p>
-                        <h2 class="text-success">{{ total_present }}</h2>
+                        <h2 class="text-success">
+                            {{ total_present }}
+                        </h2>
                     </div>
                 </div>
 
-                <div class="col-md-3">
-                    <div class="stat-card bg-white">
+                <div class="col-md-6 col-lg-3">
+                    <div class="stat-card">
+                        <div style="font-size:30px;">❌</div>
                         <p>Absent Today</p>
-                        <h2 class="text-danger">{{ total_absent }}</h2>
+                        <h2 class="text-danger">
+                            {{ total_absent }}
+                        </h2>
                     </div>
                 </div>
 
-                <div class="col-md-3">
-                    <div class="stat-card bg-white">
+                <div class="col-md-6 col-lg-3">
+                    <div class="stat-card">
+                        <div style="font-size:30px;">📋</div>
                         <p>Total Attendance Records</p>
-                        <h2>{{ total_attendance }}</h2>
+                        <h2 class="purple-number">
+                            {{ total_attendance }}
+                        </h2>
                     </div>
                 </div>
 
@@ -128,10 +228,13 @@
 
             <!-- RECENT STUDENTS -->
             <div class="section-card">
-                <h4>Recent Students</h4>
+
+                <h4>👥 Recent Students</h4>
 
                 <div class="table-responsive">
-                    <table class="table table-striped">
+
+                    <table class="table table-bordered table-hover align-middle">
+
                         <thead>
                             <tr>
                                 <th>Student Name</th>
@@ -141,23 +244,47 @@
                         </thead>
 
                         <tbody>
-    {% for student in recent_students %}
-    <tr>
-        <td>{{ student.full_name }}</td>
-        <td>{{ student.student_id }}</td>
-        <td>{{ student.class_name }}</td>
-    </tr>
-    {% empty %}
-    <tr>
-        <td colspan="3">No students available.</td>
-    </tr>
-    {% endfor %}
-</tbody>
-</table>
+
+                            {% for student in recent_students %}
+
+                            <tr>
+                                <td>{{ student.full_name }}</td>
+                                <td>{{ student.student_id }}</td>
+                                <td>{{ student.class_name }}</td>
+                            </tr>
+
+                            {% empty %}
+
+                            <tr>
+                                <td colspan="3" class="text-center">
+                                    No students available.
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <a href="{% url 'student_list' %}"
+                   class="btn btn-primary mt-2">
+                    View All Students
+                </a>
+
+            </div>
+
+            <!-- FOOTER -->
+            <footer class="text-center mt-4 text-secondary">
+                Group 7 | Django Web Development Project | 2026
+            </footer>
+
+        </div>
+
+    </div>
 </div>
-</div>
-</div>
-</div>
-</div>
+
 </body>
 </html>

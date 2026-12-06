@@ -2,41 +2,255 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Attendance</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance | Group 7</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f5f2fc;
+            padding: 30px;
+            color: #30234b;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4b237c, #8050bd);
+            color: white;
+            padding: 28px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(50, 25, 90, 0.08);
+        }
+
+        .date-box {
+            margin-bottom: 22px;
+        }
+
+        .date-box label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 9px;
+        }
+
+        input[type="date"] {
+            padding: 11px;
+            border: 1px solid #d8cbea;
+            border-radius: 8px;
+            color: #4b237c;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee8f7;
+        }
+
+        th {
+            background: #eee5fa;
+            color: #4b237c;
+        }
+
+        tr:hover {
+            background: #faf8fe;
+        }
+
+        .status {
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .status label {
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .present {
+            color: #218653;
+        }
+
+        .absent {
+            color: #d04455;
+        }
+
+        .save-btn {
+            background: #63349b;
+            color: white;
+            border: none;
+            padding: 13px 25px;
+            border-radius: 8px;
+            margin-top: 22px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .save-btn:hover {
+            background: #492275;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #63349b;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .empty {
+            padding: 25px;
+            text-align: center;
+            color: #777;
+        }
+
+        @media(max-width: 650px) {
+            body {
+                padding: 12px;
+            }
+
+            .card {
+                padding: 12px;
+                overflow-x: auto;
+            }
+
+            table {
+                min-width: 600px;
+            }
+        }
+    </style>
 </head>
-<body class="bg-light">
 
-<div class="container mt-5">
-    <h2>Attendance Management</h2>
+<body>
 
-    <table class="table table-bordered bg-white mt-4">
-        <thead>
-            <tr>
-                <th>Student Name</th>
-                <th>Student ID</th>
-                <th>Class</th>
-            </tr>
-        </thead>
+<div class="container">
 
-        <tbody>
-            {% for student in students %}
-            <tr>
-                <td>{{ student.full_name }}</td>
-                <td>{{ student.student_id }}</td>
-                <td>{{ student.class_name }}</td>
-            </tr>
-            {% empty %}
-            <tr>
-                <td colspan="3" class="text-center">
-                    No students found.
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+    <div class="header">
+        <h1>Student Attendance</h1>
+        <p>GROUP 7 - School Attendance Management System</p>
+    </div>
 
-    <a href="/" class="btn btn-secondary">Back Home</a>
+    <div class="card">
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="date-box">
+                <label for="date">Select Attendance Date</label>
+
+                <input
+                    type="date"
+                    id="date"
+                    name="date"
+                    value="{{ today|date:'Y-m-d' }}"
+                    required
+                >
+            </div>
+
+            {% if attendance_rows %}
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>Student ID</th>
+                        <th>Student Name</th>
+                        <th>Attendance Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for row in attendance_rows %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+
+                        <td>
+                            {{ row.student.student_id }}
+                        </td>
+
+                        <td>
+                            {{ row.student.full_name }}
+                        </td>
+
+                        <td>
+                            <div class="status">
+
+                                <label class="present">
+                                    <input
+                                        type="radio"
+                                        name="status_{{ row.student.id }}"
+                                        value="Present"
+                                        {% if row.status == 'Present' %}checked{% endif %}
+                                        required
+                                    >
+                                    Present
+                                </label>
+
+                                <label class="absent">
+                                    <input
+                                        type="radio"
+                                        name="status_{{ row.student.id }}"
+                                        value="Absent"
+                                        {% if row.status == 'Absent' %}checked{% endif %}
+                                    >
+                                    Absent
+                                </label>
+
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <button type="submit" class="save-btn">
+                Save Attendance
+            </button>
+
+            {% else %}
+
+            <div class="empty">
+                No students found. Please add students first.
+            </div>
+
+            {% endif %}
+
+        </form>
+
+        <a href="{% url 'dashboard' %}" class="back-link">
+            ← Back to Dashboard
+        </a>
+
+    </div>
+
 </div>
 
 </body>
